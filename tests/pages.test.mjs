@@ -87,7 +87,7 @@ for (const slug of POSTS) {
     assert.ok(article.author?.name, 'author');
     assert.equal(article.publisher?.name, 'Shade Strategy');
     assert.match(html, /<time datetime="2025-10-17">/);
-    const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => !t.includes('shade-strategy.png'));
+    const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => !t.includes('shade-strategy-header.webp'));
     assert.ok(imgs.length >= 1, 'featured image');
     for (const img of imgs) {
       assert.match(img, /\salt="[^"]+"/, img);
