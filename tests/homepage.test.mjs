@@ -70,7 +70,7 @@ test('the announcement is a single static line, not a scrolling button', () => {
     if (!html.includes('class="site-header"')) continue;
     assert.ok(!html.includes('<button class="nav-announcement"'), `${page}: scrolling button`);
     assert.ok(!html.includes('announcement-copy'), `${page}: marquee markup`);
-    assert.match(html, /<p class="nav-announcement">AI tools for window treatment dealers\. <a href="\/#ai-tools">See tools<\/a><\/p>/, page);
+    assert.match(html, /<p class="nav-announcement">AI tools built for window treatment businesses\. <a href="\/#ai-tools">See the tools<\/a><\/p>/, page);
   }
   assert.ok(!read('navigation.js').includes('nav-announcement'), 'navigation.js no longer drives the marquee');
 });
@@ -152,4 +152,21 @@ test('every menu opens with the AI tools, and each link lands on a real section'
 
 test('no page still calls the AI tools Machine Learning', () => {
   for (const page of listPages(root)) assert.ok(!/machine learning/i.test(read(page)), page);
+});
+
+test('the share title and description match the page title and description', () => {
+  const meta = (key) => home.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)"`))[1];
+  assert.equal(meta('og:title'), home.match(/<title>([^<]*)<\/title>/)[1]);
+  assert.equal(meta('og:description'), meta('description'));
+});
+
+test('the questions section answers the four questions, each with a next step', () => {
+  const cards = [...section('questions').matchAll(/<li class="offering">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(cards.map((card) => plain(card.match(/<h3>[\s\S]*?<\/h3>/)[0])), [
+    'What does window treatment marketing include?',
+    'What does the AI do?',
+    'Who checks the AI’s work?',
+    'Can your team run it for us?',
+  ]);
+  for (const card of cards) assert.match(card, /<a class="action-link" href="\.\/[^"]+"/);
 });
