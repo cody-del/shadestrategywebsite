@@ -175,7 +175,7 @@ test('the homepage keeps its title and carries the Organization schema over', ()
   const html = read('index.html');
   // "Agency" carries over the old /published/window-treatment-industry-marketing page's
   // page-1 ranking for "window treatment marketing agency" (OpenSEO audit 2026-11-21); that page now 301s here.
-  assert.match(html, /<title>Window Treatment Marketing Agency \| Shade Strategy<\/title>/);
+  assert.match(html, /<title>AI Window Treatment Marketing Agency \| Shade Strategy<\/title>/);
   const orgs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map((m) => JSON.parse(m[1]))
     .filter((b) => b['@type'] === 'Organization');
@@ -242,14 +242,14 @@ test('individual services show the prices that exist and leave the rest blank', 
   assert.match(read('services/google-ads-for-window-treatment-companies/index.html'), /class="offer-availability"[^>]*>[^<]*\$399/);
 });
 
-test('Full Service packages sit second: no featured tile or badge outside the Full Service page', () => {
-  for (const page of ['index.html', 'services/index.html']) {
-    const html = read(page);
-    assert.ok(!html.includes('tier-featured'), `${page}: tier-featured`);
-    assert.ok(!html.includes('Most popular'), `${page}: Most popular`);
-    assert.ok(html.includes('tier-mini-grid tier-mini-quiet'), `${page}: quiet package tiles`);
-    assert.ok(html.indexOf('offering-price') < html.indexOf('tier-mini-grid'), `${page}: individual prices come first`);
-  }
+test('Full Service packages stay off the homepage and sit second on the services page', () => {
+  const home = read('index.html');
+  assert.ok(!home.includes('tier-mini'), 'no package tiles on the homepage');
+  assert.match(home, /<a href="\.\/full-service\/">Compare Full Service packages<\/a>/, 'one link to the packages');
+  const services = read('services/index.html');
+  assert.ok(!services.includes('tier-featured') && !services.includes('Most popular'), 'no featured tile or badge');
+  assert.ok(services.includes('tier-mini-grid tier-mini-quiet'), 'quiet package tiles');
+  assert.ok(services.indexOf('offering-price') < services.indexOf('tier-mini-grid'), 'individual prices come first');
 });
 
 test('every page links client and team sign-in in the menu and the footer', () => {

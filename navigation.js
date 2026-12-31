@@ -2,8 +2,6 @@ const nav = document.querySelector(".site-nav");
 const toggle = nav.querySelector(".menu-toggle");
 const mainMenu = nav.querySelector(".main-menu");
 const dropdowns = [...nav.querySelectorAll(".nav-dropdown")];
-const services = document.querySelector("#services-menu");
-const explore = document.querySelector(".explore-services");
 const isMobile = window.matchMedia("(max-width: 63rem)");
 
 function setMenu(open) {
@@ -29,14 +27,10 @@ dropdowns.forEach((dropdown) => {
   });
 });
 
-if (explore) {
-  explore.hidden = false;
-  explore.addEventListener("click", () => {
-    if (isMobile.matches) setMenu(true);
-    services.open = true;
-    services.querySelector("summary").focus();
-  });
-}
+// The AI Tools menu links to sections, sometimes on the page already open, so close the menu on the way.
+mainMenu.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenu(false);
+});
 
 document.addEventListener("pointerdown", (event) => {
   if (nav.contains(event.target)) return;
