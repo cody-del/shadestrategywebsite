@@ -209,6 +209,22 @@ test('the blog posts’ closing links go to the strategy call', () => {
   assert.ok(read('blog/chatgpt-for-window-treatment-businesses.html').includes('<a href="/strategy-call/">Reach out to Shade Strategy here</a>'));
 });
 
+test('each blog post’s text links once to its matching service page', () => {
+  const links = {
+    'chatgpt-for-window-treatment-businesses': ['/services/chatgpt-ads-for-window-treatment-companies/', 'ChatGPT ads for window treatment companies'],
+    'how-to-increase-revenue-for-your-window-treatment-business': ['/services/google-ads-for-window-treatment-companies/', 'Google Ads for window treatment companies'],
+    'how-to-start-a-window-treatment-business': ['/services/window-treatment-website-design/', 'window treatment website design'],
+    'why-window-treatment-companies-need-seo': ['/services/window-treatment-seo/', 'window treatment SEO'],
+  };
+  assert.deepEqual(Object.keys(links), POSTS);
+  for (const [slug, [href, text]] of Object.entries(links)) {
+    const body = read(`blog/${slug}.html`).match(/<div class="article-body">([\s\S]*?)<\/article>/)[1];
+    const found = [...body.matchAll(/<a href="(\/services\/[^"]*)">([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(found, [[href, text]], slug);
+    assert.ok(existsSync(`${root}${href.slice(1)}index.html`), href);
+  }
+});
+
 test('no page shows stale announcements or update sign-ups that do not exist', () => {
   for (const page of listPages(root)) {
     const html = read(page);
