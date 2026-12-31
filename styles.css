@@ -189,7 +189,7 @@ button, summary { cursor: pointer; }
   line-height: 1.3;
   text-align: center;
 }
-.nav-announcement a { color: var(--ink); text-underline-offset: .2em; }
+.nav-announcement a { color: var(--ink); text-underline-offset: .2em; white-space: nowrap; }
 
 .hero {
   --tile: clamp(2.85rem, 7.2vw, 6.3rem);
@@ -1313,20 +1313,6 @@ button, summary { cursor: pointer; }
 .tier-mini-price small { color: var(--muted); font-weight: 600; }
 .tier-mini-summary { margin-block-start: .6rem; color: var(--muted); line-height: 1.5; }
 .tier-mini-link { display: inline-flex; align-items: center; gap: .65rem; margin-block-start: 1rem; font-size: .95rem; font-weight: 700; }
-.offer-divider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  max-inline-size: 70rem;
-  margin: clamp(2rem, 4vw, 3rem) auto 1rem;
-  color: #51367e;
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-}
-.offer-divider::before,
-.offer-divider::after { content: ""; flex: 1; border-block-start: 1px solid #d5d5d5; }
 
 .compare-wrap {
   max-inline-size: 70rem;
@@ -1393,10 +1379,6 @@ button, summary { cursor: pointer; }
 .service-menu .offering { display: flex; flex-direction: column; align-items: flex-start; }
 .service-menu .offering .offering-tiers { margin-block-start: auto; padding-block-start: .75rem; }
 .offer-note .action-link { color: var(--ink); }
-
-/* On the homepage the package tiles span the same width as the service grid below */
-#full-service .tier-mini-grid,
-#full-service .offer-divider { max-inline-size: none; }
 
 /* Blog posts and legal pages carried over from Webflow */
 .blog-post .service-hero h1 {
@@ -1489,8 +1471,19 @@ button, summary { cursor: pointer; }
 .site-nav .nav-label,
 .site-nav .nav-booking { white-space: nowrap; }
 /* The desktop bar only has room for "Sign in" from 75rem up; below that it lives in the footer (and the phone menu) */
+/* Until navigation.js runs, keep the phone menu closed so the page doesn't jump. Without JavaScript it stays open. */
+@media (max-width: 63rem) and (scripting: enabled) {
+  .site-nav:not([data-menu-ready]) .main-menu { display: none; }
+}
 @media (min-width: 63.0625rem) and (max-width: 75rem) {
   .main-menu .nav-signin { display: none; }
+}
+@media (min-width: 63.0625rem) and (max-width: 80rem) {
+  /* Three dropdowns and three links: a smaller logo and tighter labels keep the booking button inside the bar */
+  .site-nav { grid-template-columns: minmax(11rem, 1fr) auto minmax(11rem, 1fr); gap: .75rem; padding-inline: 1.125rem; }
+  .site-nav .wordmark img { inline-size: 11rem; }
+  .main-menu { gap: 0; }
+  .main-menu .nav-label { padding-inline: .45rem; }
 }
 
 /* Button feedback: hover eases in, a press nudges the button down, both still for reduced motion */
@@ -1571,3 +1564,7 @@ button, summary { cursor: pointer; }
 .proof-list blockquote { margin: 0; }
 .proof-list blockquote p::before { content: "“"; }
 .proof-list blockquote p::after { content: "”"; }
+
+/* Homepage questions: two columns of answers, wide enough to read as sentences */
+.questions-grid { max-inline-size: 70rem; margin-inline: auto; }
+.questions-grid .offering p { max-inline-size: 56ch; }

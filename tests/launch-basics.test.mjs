@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listPages, pagePath } from '../scripts/pages.mjs';
 import { sitemapXml } from '../scripts/site-outputs.mjs';
@@ -68,4 +69,16 @@ test('a branded 404 page keeps the site menu and offers a way back', () => {
   }
   assert.match(read('scripts/build-preview.mjs'), /'404\.html'/, 'the build copies 404.html');
   assert.ok(!sitemapXml(listPages(root).map(pagePath), 'https://shadestrategy.com').includes('/404'), 'not in the sitemap');
+});
+
+test('no page loads an image over 300 KB', () => {
+  for (const page of listPages(root)) {
+    for (const [tag] of read(page).matchAll(/<img\b[^>]*>/g)) {
+      const urls = [tag.match(/\ssrc="([^"]+)"/)[1], ...(tag.match(/srcset="([^"]+)"/)?.[1].split(',').map((c) => c.trim().split(' ')[0]) ?? [])];
+      for (const url of urls) {
+        const file = url.startsWith('/') ? url.slice(1) : join(dirname(page), url);
+        assert.ok(statSync(root + file).size <= 300 * 1024, `${page}: ${file}`);
+      }
+    }
+  }
 });
