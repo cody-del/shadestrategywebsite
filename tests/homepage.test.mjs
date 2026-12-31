@@ -170,3 +170,9 @@ test('the questions section answers the four questions, each with a next step', 
   ]);
   for (const card of cards) assert.match(card, /<a class="action-link" href="\.\/[^"]+"/);
 });
+
+test('the phone menu stays closed while navigation.js loads, and opens without JavaScript', () => {
+  const css = read('styles.css');
+  const rule = css.match(/@media \(max-width: 63rem\) and \(scripting: enabled\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.match(rule, /\.site-nav:not\(\[data-menu-ready\]\) \.main-menu \{ display: none; \}/);
+});

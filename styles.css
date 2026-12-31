@@ -1471,6 +1471,10 @@ button, summary { cursor: pointer; }
 .site-nav .nav-label,
 .site-nav .nav-booking { white-space: nowrap; }
 /* The desktop bar only has room for "Sign in" from 75rem up; below that it lives in the footer (and the phone menu) */
+/* Until navigation.js runs, keep the phone menu closed so the page doesn't jump. Without JavaScript it stays open. */
+@media (max-width: 63rem) and (scripting: enabled) {
+  .site-nav:not([data-menu-ready]) .main-menu { display: none; }
+}
 @media (min-width: 63.0625rem) and (max-width: 75rem) {
   .main-menu .nav-signin { display: none; }
 }
